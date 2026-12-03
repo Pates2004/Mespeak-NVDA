@@ -51,7 +51,7 @@ def main():
     metadata = {name: digest(entries[name]) for name in (
         f"{DRIVER}/espeak_lib.dll", f"{DRIVER}/espeak-data/pl_dict",
         f"{DRIVER}/espeak-data/phontab")}
-    output = ROOT / "installfiles" / "Mespeak-NVDA-r2.nvda-addon"
+    output = ROOT / "installfiles" / "Mespeak-NVDA-r3.nvda-addon"
     output.parent.mkdir(exist_ok=True)
     if output.exists():
         raise FileExistsError(output)

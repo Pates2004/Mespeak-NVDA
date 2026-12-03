@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import threading
 from types import ModuleType, SimpleNamespace
+from unittest.mock import patch
 import wave
 import zipfile
 
@@ -23,12 +24,15 @@ class RecordingPlayer:
         assert channels == 1 and bitsPerSample == 16
         self.rate = samplesPerSec
         self.output = bytearray()
+        self.buffers = []
         self.stopped = threading.Event()
         self.blocked = None
+        self.block_on = None
 
     def feed(self, data):
         self.output.extend(data)
-        if self.blocked is not None:
+        self.buffers.append(data)
+        if self.blocked is not None and (self.block_on is None or data == self.block_on):
             self.blocked.set()
             assert self.stopped.wait(3)
 
@@ -74,14 +78,16 @@ def main():
         assert not any(name.startswith("mydict/") for name in archive.namelist())
         archive.extractall(args.work)
     configure_nvda(args.nvda / "library.zip", args.work)
+    from config import conf
     from speech.commands import BreakCommand, IndexCommand, LangChangeCommand
     from synthDriverHandler import synthDoneSpeaking, synthIndexReached
     from synthSettingsRing import StringSynthSetting
-    from synthDrivers.mespeak import SynthDriver
+    from synthDrivers.mespeak import SynthDriver, _speech_parts
     assert SynthDriver.check()
     driver = SynthDriver()
     done = threading.Event()
     indices = []
+    buffer_offsets = {}
 
     def finished(synth):
         assert synth is driver
@@ -90,9 +96,11 @@ def main():
     def reached(synth, index):
         assert synth is driver
         indices.append(index)
+        buffer_offsets[index] = len(driver._player.buffers)
 
     def capture(sequence):
         driver._player.output.clear()
+        driver._player.buffers.clear()
         done.clear()
         driver.speak(sequence)
         assert done.wait(8), "Speech failed to finish"
@@ -119,12 +127,21 @@ def main():
         word_gap.increase()
         assert word_gap.reportValue == "10 ms" and driver.wordGap == "1"
         word_gap.first()
-        phrase_pause = StringSynthSetting(driver, settings["phrasePause"])
-        phrase_pause.increase()
-        assert phrase_pause.reportValue == "25 ms" and driver.phrasePause == "25"
-        sentence_pause = StringSynthSetting(driver, settings["sentencePause"])
-        driver.sentencePause = 137
-        assert sentence_pause.reportValue == "137 ms" and driver.sentencePause == "137"
+        for name, maximum in (("phrasePause", 500), ("sentencePause", 1000)):
+            ring = StringSynthSetting(driver, settings[name])
+            assert ring.first() == "0 ms"
+            assert ring.increase() == "10 ms"
+            assert ring.increase() == "20 ms"
+            assert ring.last() == f"{maximum} ms"
+        config = {name: None for name in settings}
+        config.update(voice=driver.voice, phrasePause="25", sentencePause="137")
+        conf["speech"]["mespeak"].update(config)
+        driver.loadSettings(onlyChanged=True)
+        assert driver.availablePhrasepauses["25"].displayName == "25 ms"
+        assert driver.availableSentencepauses["137"].displayName == "137 ms"
+        assert list(_speech_parts("Zdanie. Następna fraza, ostatnia fraza.", 10, 0)) == [
+            ("Zdanie. Następna fraza,", 10), ("ostatnia fraza.", 0),
+        ]
         driver.phrasePause = driver.sentencePause = 0
         driver.pitch = 100
         assert driver.pitch == 100
@@ -159,6 +176,21 @@ def main():
         assert len(with_sentence_pause) > len(with_phrase_pause) > len(no_extra_pause)
         driver.phrasePause = driver.sentencePause = 0
 
+        driver.speedMode = "standard"
+        driver.variant = "none"
+        question = "Zapytała (szeptem: „Czy to już koniec?”)"
+        response = "Odpowiedział, że tak."
+        quoted = [question, IndexCommand(5), response]
+        assert list(_speech_parts(f"{question} {response}", 0, 10)) == [(question, 10), (response, 10)]
+        for duration in (10, 20):
+            driver.sentencePause = str(duration)
+            sample_count = round(driver._player.rate * duration / 1000)
+            capture(quoted)
+            assert driver._player.buffers[buffer_offsets[5]] == bytes(2 * sample_count)
+        driver.sentencePause = 0
+
+        driver.speedMode = "boost"
+        driver.speedMultiplier = "3"
         driver._player.blocked = threading.Event()
         done.clear()
         driver.speak(["To jest próba przerwania odczytu.", IndexCommand(2)])
@@ -167,6 +199,21 @@ def main():
         driver._player.blocked = None
         recovered = capture(["Kolejny odczyt po przerwaniu.", IndexCommand(3)])
         assert any(recovered) and indices[-1] == 3 and 2 not in indices
+        assert driver._engine._stream is None
+
+        driver.sentencePause = "100"
+        driver._player.stopped.clear()
+        driver._player.block_on = bytes(2 * round(driver._player.rate / 10))
+        driver._player.blocked = threading.Event()
+        follow_up = "Odczyt po anulowaniu przerwy."
+        with patch.object(driver._engine, "render", wraps=driver._engine.render) as render:
+            driver.speak([f"{question} {response}", IndexCommand(6)])
+            assert driver._player.blocked.wait(5)
+            driver.cancel()
+            driver._player.blocked = driver._player.block_on = None
+            assert any(capture([follow_up, IndexCommand(7)]))
+            assert [call.args[0] for call in render.call_args_list] == [question, follow_up]
+            assert indices[-1] == 7 and 6 not in indices
         for multiplier, audio in pcm.items():
             with wave.open(str(args.work / f"multiplier-{multiplier}.wav"), "wb") as file:
                 file.setparams((1, 2, driver._player.rate, 0, "NONE", "not compressed"))

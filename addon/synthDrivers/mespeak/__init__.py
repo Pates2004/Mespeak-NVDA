@@ -22,7 +22,7 @@ from synthDriverHandler import (SynthDriver as BaseSynth, VoiceInfo,
 from ._engine import Engine, rate_for
 
 
-_BOUNDARY = re.compile(r"(?<=[.!?…,:;])\s+")
+_BOUNDARY = re.compile(r"""(?P<ending>(?P<mark>[.!?…,:;])["'”’»)\]}]*)(?:\s+|$)""")
 
 
 def _label(en, pl):
@@ -42,8 +42,20 @@ def _bounded_int(value, minimum, maximum, default):
 
 def _pause_choices(maximum, current):
     # Keep any millisecond value saved by the old continuous slider.
-    values = sorted(set(range(0, maximum + 1, 25)) | {current})
+    values = sorted(set(range(0, maximum + 1, 10)) | {current})
     return _numeric_choices(values, lambda value: f"{value} ms")
+
+
+def _speech_parts(text, phrase_pause, sentence_pause):
+    start = 0
+    if phrase_pause or sentence_pause:
+        for boundary in _BOUNDARY.finditer(text):
+            duration = sentence_pause if boundary["mark"] in ".!?…" else phrase_pause
+            if duration:
+                yield text[start:boundary.end("ending")], duration
+                start = boundary.end()
+    if start < len(text):
+        yield text[start:], 0
 
 
 class SynthDriver(BaseSynth):
@@ -271,8 +283,7 @@ class SynthDriver(BaseSynth):
                 return
             self._engine.select_voice(lang_voice, variant)
             native, target = rate_for(round(rate * changes[RateCommand]), mode, multiplier)
-            items = _BOUNDARY.split(text) if phrase_pause or sentence_pause else (text,)
-            for item in items:
+            for item, pause_after in _speech_parts(text, phrase_pause, sentence_pause):
                 if not active():
                     return
                 if not item.strip():
@@ -280,14 +291,12 @@ class SynthDriver(BaseSynth):
                 if pending_pause:
                     pause(pending_pause)
                     pending_pause = 0
+                    if not active():
+                        return
                 self._engine.render(item, native, target, mode == "smooth",
                                     min(99, round(pitch * changes[PitchCommand])), inflection,
                                     min(100, round(volume * changes[VolumeCommand])), word_gap, active, feed)
-                ending = item.rstrip()[-1]
-                if ending in ".!?…":
-                    pending_pause = sentence_pause
-                elif ending in ",:;":
-                    pending_pause = phrase_pause
+                pending_pause = pause_after
 
         self._engine.new_utterance()
         for item in sequence:
