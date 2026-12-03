@@ -128,6 +128,8 @@ def main():
         assert word_gap.reportValue == "10 ms" and driver.wordGap == "1"
         word_gap.first()
         for name, maximum in (("phrasePause", 500), ("sentencePause", 1000)):
+            choices = getattr(driver, f"available{name.capitalize()}s")
+            assert list(choices) == [str(ms) for ms in range(0, maximum + 1, 10)]
             ring = StringSynthSetting(driver, settings[name])
             assert ring.first() == "0 ms"
             assert ring.increase() == "10 ms"
@@ -137,8 +139,13 @@ def main():
         config.update(voice=driver.voice, phrasePause="25", sentencePause="137")
         conf["speech"]["mespeak"].update(config)
         driver.loadSettings(onlyChanged=True)
-        assert driver.availablePhrasepauses["25"].displayName == "25 ms"
-        assert driver.availableSentencepauses["137"].displayName == "137 ms"
+        assert StringSynthSetting(driver, settings["phrasePause"]).reportValue == "30 ms"
+        assert StringSynthSetting(driver, settings["sentencePause"]).reportValue == "140 ms"
+        driver.saveSettings()
+        assert conf["speech"]["mespeak"]["phrasePause"] == "30"
+        assert conf["speech"]["mespeak"]["sentencePause"] == "140"
+        driver.phrasePause = "24"
+        assert driver.phrasePause == "20"
         assert list(_speech_parts("Zdanie. Następna fraza, ostatnia fraza.", 10, 0)) == [
             ("Zdanie. Następna fraza,", 10), ("ostatnia fraza.", 0),
         ]
@@ -182,11 +189,12 @@ def main():
         response = "Odpowiedział, że tak."
         quoted = [question, IndexCommand(5), response]
         assert list(_speech_parts(f"{question} {response}", 0, 10)) == [(question, 10), (response, 10)]
-        for duration in (10, 20):
-            driver.sentencePause = str(duration)
-            sample_count = round(driver._player.rate * duration / 1000)
+        for value, durations in (("10", (10,)), ("20", (20,)), ("137", (100, 40))):
+            driver.sentencePause = value
+            expected = [bytes(2 * round(driver._player.rate * ms / 1000)) for ms in durations]
             capture(quoted)
-            assert driver._player.buffers[buffer_offsets[5]] == bytes(2 * sample_count)
+            first = buffer_offsets[5]
+            assert driver._player.buffers[first:first + len(expected)] == expected
         driver.sentencePause = 0
 
         driver.speedMode = "boost"

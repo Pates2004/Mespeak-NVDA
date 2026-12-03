@@ -23,6 +23,9 @@ from ._engine import Engine, rate_for
 
 
 _BOUNDARY = re.compile(r"""(?P<ending>(?P<mark>[.!?…,:;])["'”’»)\]}]*)(?:\s+|$)""")
+_PAUSE_STEP_MS = 10
+_PHRASE_PAUSE_MAX_MS = 500
+_SENTENCE_PAUSE_MAX_MS = 1000
 
 
 def _label(en, pl):
@@ -40,10 +43,14 @@ def _bounded_int(value, minimum, maximum, default):
         return default
 
 
-def _pause_choices(maximum, current):
-    # Keep any millisecond value saved by the old continuous slider.
-    values = sorted(set(range(0, maximum + 1, 10)) | {current})
-    return _numeric_choices(values, lambda value: f"{value} ms")
+def _pause_choices(maximum):
+    return _numeric_choices(range(0, maximum + 1, _PAUSE_STEP_MS), lambda value: f"{value} ms")
+
+
+def _round_pause(value, maximum):
+    milliseconds = _bounded_int(value, 0, maximum, 0)
+    steps = (milliseconds + _PAUSE_STEP_MS // 2) // _PAUSE_STEP_MS
+    return steps * _PAUSE_STEP_MS
 
 
 def _speech_parts(text, phrase_pause, sentence_pause):
@@ -135,10 +142,10 @@ class SynthDriver(BaseSynth):
         return _numeric_choices(range(31), lambda value: f"{value * 10} ms")
 
     def _get_availablePhrasepauses(self):
-        return _pause_choices(500, self._phrasePause)
+        return _pause_choices(_PHRASE_PAUSE_MAX_MS)
 
     def _get_availableSentencepauses(self):
-        return _pause_choices(1000, self._sentencePause)
+        return _pause_choices(_SENTENCE_PAUSE_MAX_MS)
 
     def _get_voice(self):
         return self._voice
@@ -201,13 +208,13 @@ class SynthDriver(BaseSynth):
         return str(self._phrasePause)
 
     def _set_phrasePause(self, value):
-        self._phrasePause = _bounded_int(value, 0, 500, 0)
+        self._phrasePause = _round_pause(value, _PHRASE_PAUSE_MAX_MS)
 
     def _get_sentencePause(self):
         return str(self._sentencePause)
 
     def _set_sentencePause(self, value):
-        self._sentencePause = _bounded_int(value, 0, 1000, 0)
+        self._sentencePause = _round_pause(value, _SENTENCE_PAUSE_MAX_MS)
 
     def _voiceFor(self, language):
         if not language:
