@@ -9,7 +9,7 @@ from queue import Queue
 import re
 import threading
 
-from autoSettingsUtils.driverSetting import DriverSetting, NumericDriverSetting
+from autoSettingsUtils.driverSetting import DriverSetting
 import config
 from languageHandler import getLanguage
 from logHandler import log
@@ -29,10 +29,21 @@ def _label(en, pl):
     return pl if getLanguage().replace("-", "_").split("_")[0] == "pl" else en
 
 
-def _slider(identifier, en, pl, default, maximum, step=1, minimum=0):
-    return NumericDriverSetting(identifier, _label(en, pl), availableInSettingsRing=True,
-                                defaultVal=default, minVal=minimum, maxVal=maximum,
-                                normalStep=step, largeStep=max(step, 3 * step))
+def _numeric_choices(values, label):
+    return OrderedDict((str(value), VoiceInfo(str(value), label(value))) for value in values)
+
+
+def _bounded_int(value, minimum, maximum, default):
+    try:
+        return min(maximum, max(minimum, int(value)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _pause_choices(maximum, current):
+    # Keep any millisecond value saved by the old continuous slider.
+    values = sorted(set(range(0, maximum + 1, 25)) | {current})
+    return _numeric_choices(values, lambda value: f"{value} ms")
 
 
 class SynthDriver(BaseSynth):
@@ -44,13 +55,17 @@ class SynthDriver(BaseSynth):
         BaseSynth.RateSetting(),
         DriverSetting("speedMode", _label("Speed &mode", "Try&b prędkości"),
                       availableInSettingsRing=True, defaultVal="standard"),
-        _slider("speedMultiplier", "Speed m&ultiplier (×)", "&Mnożnik przyspieszenia (×)", 3, 10, minimum=1),
+        DriverSetting("speedMultiplier", _label("Speed m&ultiplier", "&Mnożnik przyspieszenia"),
+                      availableInSettingsRing=True, defaultVal="3"),
         BaseSynth.PitchSetting(),
         BaseSynth.InflectionSetting(),
         BaseSynth.VolumeSetting(),
-        _slider("wordGap", "Extra gap between &words (10 ms)", "Dodatkowa przerwa między &słowami (10 ms)", 0, 30),
-        _slider("phrasePause", "Extra &phrase pause (ms)", "Dodatkowa przerwa po &frazie (ms)", 0, 500, step=25),
-        _slider("sentencePause", "Extra &sentence pause (ms)", "Dodatkowa przerwa po &zdaniu (ms)", 0, 1000, step=25),
+        DriverSetting("wordGap", _label("Extra gap between &words", "Dodatkowa przerwa między &słowami"),
+                      availableInSettingsRing=True, defaultVal="0"),
+        DriverSetting("phrasePause", _label("Extra &phrase pause", "Dodatkowa przerwa po &frazie"),
+                      availableInSettingsRing=True, defaultVal="0"),
+        DriverSetting("sentencePause", _label("Extra &sentence pause", "Dodatkowa przerwa po &zdaniu"),
+                      availableInSettingsRing=True, defaultVal="0"),
     )
     supportedCommands = {
         IndexCommand, CharacterModeCommand, LangChangeCommand, BreakCommand,
@@ -100,6 +115,19 @@ class SynthDriver(BaseSynth):
             ("boost", _label("Multiplier", "Podkręcanie")),
         ))
 
+    def _get_availableSpeedmultipliers(self):
+        return _numeric_choices(range(1, 11), lambda value: f"×{value}")
+
+    def _get_availableWordgaps(self):
+        # eSpeak counts units of 10 ms at its default speaking rate.
+        return _numeric_choices(range(31), lambda value: f"{value * 10} ms")
+
+    def _get_availablePhrasepauses(self):
+        return _pause_choices(500, self._phrasePause)
+
+    def _get_availableSentencepauses(self):
+        return _pause_choices(1000, self._sentencePause)
+
     def _get_voice(self):
         return self._voice
 
@@ -124,7 +152,7 @@ class SynthDriver(BaseSynth):
         return self._pitch
 
     def _set_pitch(self, value):
-        self._pitch = min(99, max(0, value))
+        self._pitch = min(100, max(0, value))
 
     def _get_inflection(self):
         return self._inflection
@@ -146,28 +174,28 @@ class SynthDriver(BaseSynth):
             self._speedMode = value
 
     def _get_speedMultiplier(self):
-        return self._speedMultiplier
+        return str(self._speedMultiplier)
 
     def _set_speedMultiplier(self, value):
-        self._speedMultiplier = min(10, max(1, value))
+        self._speedMultiplier = _bounded_int(value, 1, 10, 3)
 
     def _get_wordGap(self):
-        return self._wordGap
+        return str(self._wordGap)
 
     def _set_wordGap(self, value):
-        self._wordGap = min(30, max(0, value))
+        self._wordGap = _bounded_int(value, 0, 30, 0)
 
     def _get_phrasePause(self):
-        return self._phrasePause
+        return str(self._phrasePause)
 
     def _set_phrasePause(self, value):
-        self._phrasePause = min(500, max(0, value))
+        self._phrasePause = _bounded_int(value, 0, 500, 0)
 
     def _get_sentencePause(self):
-        return self._sentencePause
+        return str(self._sentencePause)
 
     def _set_sentencePause(self, value):
-        self._sentencePause = min(1000, max(0, value))
+        self._sentencePause = _bounded_int(value, 0, 1000, 0)
 
     def _voiceFor(self, language):
         if not language:

@@ -11,3 +11,6 @@ repository. Use the actual versioned native build for packaging.
   NVDA installation or its configuration during verification.
 - Protect the official NVDA source attribution and both bundled licenses.
   Keep the release tag and package version in sync.
+- Keep the optional Polish `mydict/pl_dict` and its full `dictsource` in Git.
+  Match them to the bundled engine and phoneme data. Package the default
+  dictionary in the add-on and link to the optional dictionary in its README.

@@ -2,7 +2,7 @@
 
 ## Polski
 
-Mespeak r1 jest syntezatorem dla 64-bitowego NVDA 2026.1 lub nowszego na Windows x64.
+Mespeak r2 jest syntezatorem dla 64-bitowego NVDA 2026.1 lub nowszego na Windows x64.
 Pakiet zawiera silnik i dane Mespeak SAPI x64 r41. Instalacja SAPI nie jest wymagana.
 
 Po zainstalowaniu dodatku wybierz **Mespeak** w oknie wyboru syntezatora.
@@ -14,9 +14,15 @@ powyżej 300 słów/min. Tryb podkręcania mnoży tempo wybrane na suwaku. Przy 
 oba tryby używają zwykłego zakresu. Bardzo wysokie wartości skracają głoski i
 obniżają zrozumiałość mowy.
 
+Ustawienia przerw podają wartości w milisekundach. Przerwa między słowami
+zmienia się co 10 ms przy zwykłym tempie. Przerwy po frazie i zdaniu mają
+opcje w odstępach co 25 ms.
+
+[Alternatywny polski słownik i instrukcja podmiany](https://github.com/Pates2004/Mespeak-NVDA/tree/r2/mydict)
+
 ## English
 
-Mespeak r1 is a speech synthesizer for 64-bit NVDA 2026.1 or later on Windows x64.
+Mespeak r2 is a speech synthesizer for 64-bit NVDA 2026.1 or later on Windows x64.
 The package includes the Mespeak SAPI x64 r41 engine and voice data. It requires
 no system SAPI installation.
 
@@ -27,6 +33,11 @@ between words, phrases and sentences. The default configuration leaves boost
 off and remembers ×3. Smooth mode introduces Sonic above 300 WPM. Boost mode
 multiplies the selected rate. At ×1 both modes use the ordinary range. Very
 high speeds shorten speech sounds and can reduce intelligibility.
+
+Pause settings display milliseconds. Word-gap options increase by 10 ms at
+the default speaking rate. Phrase and sentence options increase by 25 ms.
+
+[Optional Polish dictionary and replacement instructions](https://github.com/Pates2004/Mespeak-NVDA/tree/r2/mydict#english)
 
 The driver handles NVDA speech commands and sends plain text to Mespeak.
 NVDA controls symbol pronunciation in the usual way.

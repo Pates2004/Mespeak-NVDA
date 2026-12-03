@@ -71,6 +71,7 @@ def main():
     args.work.mkdir()
     with zipfile.ZipFile(args.package) as archive:
         assert archive.testzip() is None
+        assert not any(name.startswith("mydict/") for name in archive.namelist())
         archive.extractall(args.work)
     configure_nvda(args.nvda / "library.zip", args.work)
     from speech.commands import BreakCommand, IndexCommand, LangChangeCommand
@@ -107,6 +108,27 @@ def main():
         assert mode_ring.max == 2
         mode_ring.last()
         assert driver.speedMode == "boost"
+        settings = {setting.id: setting for setting in driver.supportedSettings}
+        multiplier = StringSynthSetting(driver, settings["speedMultiplier"])
+        assert multiplier.reportValue == "×3"
+        multiplier.last()
+        assert multiplier.reportValue == "×10" and driver.speedMultiplier == "10"
+        multiplier.first()
+        assert multiplier.reportValue == "×1"
+        word_gap = StringSynthSetting(driver, settings["wordGap"])
+        word_gap.increase()
+        assert word_gap.reportValue == "10 ms" and driver.wordGap == "1"
+        word_gap.first()
+        phrase_pause = StringSynthSetting(driver, settings["phrasePause"])
+        phrase_pause.increase()
+        assert phrase_pause.reportValue == "25 ms" and driver.phrasePause == "25"
+        sentence_pause = StringSynthSetting(driver, settings["sentencePause"])
+        driver.sentencePause = 137
+        assert sentence_pause.reportValue == "137 ms" and driver.sentencePause == "137"
+        driver.phrasePause = driver.sentencePause = 0
+        driver.pitch = 100
+        assert driver.pitch == 100
+        driver.pitch = 50
         driver.variant = "m2"
         driver.rate = 52
         sentence = ["Paulina powiedziała: szpital psychiatryczny, via centrum.", IndexCommand(1)]
@@ -123,11 +145,18 @@ def main():
         silence = capture([BreakCommand(150)])
         assert len(silence) == 2 * (round(driver._player.rate * .1) + round(driver._player.rate * .05))
         assert not any(silence)
+        words = ["Pierwszy drugi trzeci czwarty piąty."]
+        no_word_gap = capture(words)
+        driver.wordGap = "20"
+        assert len(capture(words)) > len(no_word_gap)
+        driver.wordGap = "0"
         phrased = ["Pierwsza fraza, druga fraza.", IndexCommand(4), "Następne zdanie."]
         no_extra_pause = capture(phrased)
-        driver.phrasePause, driver.sentencePause = 250, 500
-        extra_pause = capture(phrased)
-        assert len(extra_pause) > len(no_extra_pause) + driver._player.rate
+        driver.phrasePause = "250"
+        with_phrase_pause = capture(phrased)
+        driver.phrasePause, driver.sentencePause = "0", "500"
+        with_sentence_pause = capture(phrased)
+        assert len(with_sentence_pause) > len(with_phrase_pause) > len(no_extra_pause)
         driver.phrasePause = driver.sentencePause = 0
 
         driver._player.blocked = threading.Event()

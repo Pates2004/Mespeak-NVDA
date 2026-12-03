@@ -51,8 +51,10 @@ def main():
     metadata = {name: digest(entries[name]) for name in (
         f"{DRIVER}/espeak_lib.dll", f"{DRIVER}/espeak-data/pl_dict",
         f"{DRIVER}/espeak-data/phontab")}
-    output = ROOT / "installfiles" / "Mespeak-NVDA-r1.nvda-addon"
+    output = ROOT / "installfiles" / "Mespeak-NVDA-r2.nvda-addon"
     output.parent.mkdir(exist_ok=True)
+    if output.exists():
+        raise FileExistsError(output)
     temporary = output.with_suffix(".tmp")
     with zipfile.ZipFile(temporary, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, path in sorted(entries.items()):
@@ -63,8 +65,6 @@ def main():
         corrupt = archive.testzip()
         if corrupt or sorted(archive.namelist()) != sorted((*entries, "build-info.json")):
             raise OSError("The NVDA package contents failed verification")
-    if output.exists():
-        raise FileExistsError(output)
     temporary.rename(output)
     print(output)
 
