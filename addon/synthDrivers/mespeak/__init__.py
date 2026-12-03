@@ -24,8 +24,7 @@ from ._engine import Engine, rate_for
 
 _BOUNDARY = re.compile(r"""(?P<ending>(?P<mark>[.!?…,:;])["'”’»)\]}]*)(?:\s+|$)""")
 _PAUSE_STEP_MS = 10
-_PHRASE_PAUSE_MAX_MS = 500
-_SENTENCE_PAUSE_MAX_MS = 1000
+_PAUSE_MAX_MS = 1000
 
 
 def _label(en, pl):
@@ -43,12 +42,12 @@ def _bounded_int(value, minimum, maximum, default):
         return default
 
 
-def _pause_choices(maximum):
-    return _numeric_choices(range(0, maximum + 1, _PAUSE_STEP_MS), lambda value: f"{value} ms")
+def _pause_choices():
+    return _numeric_choices(range(0, _PAUSE_MAX_MS + 1, _PAUSE_STEP_MS), lambda value: f"{value} ms")
 
 
-def _round_pause(value, maximum):
-    milliseconds = _bounded_int(value, 0, maximum, 0)
+def _round_pause(value):
+    milliseconds = _bounded_int(value, 0, _PAUSE_MAX_MS, 0)
     steps = (milliseconds + _PAUSE_STEP_MS // 2) // _PAUSE_STEP_MS
     return steps * _PAUSE_STEP_MS
 
@@ -139,13 +138,13 @@ class SynthDriver(BaseSynth):
 
     def _get_availableWordgaps(self):
         # eSpeak counts units of 10 ms at its default speaking rate.
-        return _numeric_choices(range(31), lambda value: f"{value * 10} ms")
+        return _numeric_choices(range(_PAUSE_MAX_MS // _PAUSE_STEP_MS + 1), lambda value: f"{value * _PAUSE_STEP_MS} ms")
 
     def _get_availablePhrasepauses(self):
-        return _pause_choices(_PHRASE_PAUSE_MAX_MS)
+        return _pause_choices()
 
     def _get_availableSentencepauses(self):
-        return _pause_choices(_SENTENCE_PAUSE_MAX_MS)
+        return _pause_choices()
 
     def _get_voice(self):
         return self._voice
@@ -202,19 +201,19 @@ class SynthDriver(BaseSynth):
         return str(self._wordGap)
 
     def _set_wordGap(self, value):
-        self._wordGap = _bounded_int(value, 0, 30, 0)
+        self._wordGap = _bounded_int(value, 0, _PAUSE_MAX_MS // _PAUSE_STEP_MS, 0)
 
     def _get_phrasePause(self):
         return str(self._phrasePause)
 
     def _set_phrasePause(self, value):
-        self._phrasePause = _round_pause(value, _PHRASE_PAUSE_MAX_MS)
+        self._phrasePause = _round_pause(value)
 
     def _get_sentencePause(self):
         return str(self._sentencePause)
 
     def _set_sentencePause(self, value):
-        self._sentencePause = _round_pause(value, _SENTENCE_PAUSE_MAX_MS)
+        self._sentencePause = _round_pause(value)
 
     def _voiceFor(self, language):
         if not language:

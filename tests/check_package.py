@@ -126,8 +126,9 @@ def main():
         word_gap = StringSynthSetting(driver, settings["wordGap"])
         word_gap.increase()
         assert word_gap.reportValue == "10 ms" and driver.wordGap == "1"
+        assert word_gap.last() == "1000 ms" and driver.wordGap == "100"
         word_gap.first()
-        for name, maximum in (("phrasePause", 500), ("sentencePause", 1000)):
+        for name, maximum in (("phrasePause", 1000), ("sentencePause", 1000)):
             choices = getattr(driver, f"available{name.capitalize()}s")
             assert list(choices) == [str(ms) for ms in range(0, maximum + 1, 10)]
             ring = StringSynthSetting(driver, settings[name])
@@ -171,16 +172,16 @@ def main():
         assert not any(silence)
         words = ["Pierwszy drugi trzeci czwarty piąty."]
         no_word_gap = capture(words)
-        driver.wordGap = "20"
-        assert len(capture(words)) > len(no_word_gap)
+        driver.wordGap = "100"
+        assert len(capture(words)) > len(no_word_gap) + driver._player.rate * 2
         driver.wordGap = "0"
         phrased = ["Pierwsza fraza, druga fraza.", IndexCommand(4), "Następne zdanie."]
         no_extra_pause = capture(phrased)
-        driver.phrasePause = "250"
+        driver.phrasePause = "1000"
         with_phrase_pause = capture(phrased)
-        driver.phrasePause, driver.sentencePause = "0", "500"
+        driver.phrasePause, driver.sentencePause = "0", "1000"
         with_sentence_pause = capture(phrased)
-        assert len(with_sentence_pause) > len(with_phrase_pause) > len(no_extra_pause)
+        assert min(len(with_phrase_pause), len(with_sentence_pause)) > len(no_extra_pause) + driver._player.rate
         driver.phrasePause = driver.sentencePause = 0
 
         driver.speedMode = "standard"
@@ -189,7 +190,7 @@ def main():
         response = "Odpowiedział, że tak."
         quoted = [question, IndexCommand(5), response]
         assert list(_speech_parts(f"{question} {response}", 0, 10)) == [(question, 10), (response, 10)]
-        for value, durations in (("10", (10,)), ("20", (20,)), ("137", (100, 40))):
+        for value, durations in (("10", (10,)), ("20", (20,)), ("137", (100, 40)), ("1000", (100,) * 10)):
             driver.sentencePause = value
             expected = [bytes(2 * round(driver._player.rate * ms / 1000)) for ms in durations]
             capture(quoted)
