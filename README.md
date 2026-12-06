@@ -2,8 +2,8 @@
 
 ## Polski
 
-Mespeak r6 jest syntezatorem dla 64-bitowego NVDA 2026.1 lub nowszego na Windows x64.
-Pakiet zawiera silnik i dane Mespeak SAPI x64 r46. Instalacja SAPI nie jest wymagana.
+Mespeak r7 jest syntezatorem dla 64-bitowego NVDA 2026.1 lub nowszego na Windows x64.
+Pakiet zawiera silnik i dane Mespeak SAPI x64 r47. Instalacja SAPI nie jest wymagana.
 
 Po zainstalowaniu dodatku wybierz **Mespeak** w oknie wyboru syntezatora.
 W ustawieniach głosu i pierścieniu ustawień możesz wybrać język, wariant, tempo,
@@ -19,12 +19,12 @@ między słowami dotyczy domyślnego tempa.
 Zapisane wartości są wczytywane jako najbliższa wartość na nowej skali.
 Wartości w połowie kroku są zaokrąglane w górę.
 
-[Alternatywny polski słownik i instrukcja podmiany](https://github.com/Pates2004/Mespeak-NVDA/tree/r6/mydict)
+[Alternatywny polski słownik i instrukcja podmiany](https://github.com/Pates2004/Mespeak-NVDA/tree/r7/mydict)
 
 ## English
 
-Mespeak r6 is a speech synthesizer for 64-bit NVDA 2026.1 or later on Windows x64.
-The package includes the Mespeak SAPI x64 r46 engine and voice data. It requires
+Mespeak r7 is a speech synthesizer for 64-bit NVDA 2026.1 or later on Windows x64.
+The package includes the Mespeak SAPI x64 r47 engine and voice data. It requires
 no system SAPI installation.
 
 After installing the add-on, choose **Mespeak** as your synthesizer. Voice
@@ -39,14 +39,14 @@ All three pause settings range from 0 to 1000 ms in 10 ms steps. Word gaps
 are expressed at the default speaking rate. Saved values round to the nearest available value on load, with
 midpoints rounded up.
 
-[Optional Polish dictionary and replacement instructions](https://github.com/Pates2004/Mespeak-NVDA/tree/r6/mydict#english)
+[Optional Polish dictionary and replacement instructions](https://github.com/Pates2004/Mespeak-NVDA/tree/r7/mydict#english)
 
 The driver handles NVDA speech commands and sends plain text to Mespeak.
 NVDA controls symbol pronunciation in the usual way.
 
 ## Build and source
 
-Run the normal Release x64 build of [Mespeak SAPI r46](https://github.com/Pates2004/espeak-1.44.05-x64/tree/v1.44.05-r46),
+Run the normal Release x64 build of [Mespeak SAPI r47](https://github.com/Pates2004/espeak-1.44.05-x64/tree/v1.44.05-r47),
 then run `python build.py --source <sapi-source> --dll <x64-release>/espeak_lib.dll`.
 The resulting package is in `installfiles`.
 

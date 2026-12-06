@@ -2,7 +2,7 @@
 
 Ten pełny słownik zawiera starszą wymowę liczb 30, 40 i 200 oraz uzgodnione
 potoczne akcentowanie, np. „fiZYka” i „muZYka”. Plik `pl_dict` jest gotowy
-do użycia z silnikiem dołączonym do Mespeak NVDA r6. Katalog `dictsource`
+do użycia z silnikiem dołączonym do Mespeak NVDA r7. Katalog `dictsource`
 zawiera jego źródła. SATA i ATA są czytane jako słowa.
 
 1. Zamknij NVDA.
@@ -18,7 +18,7 @@ podmienić go na alternatywny plik z pasującego wydania.
 
 The complete optional dictionary uses the earlier pronunciation of 30, 40
 and 200 and regular stress in selected Polish words. The compiled `pl_dict`
-matches the engine bundled with Mespeak NVDA r6. Source files are in `dictsource`. SATA and ATA are spoken as words.
+matches the engine bundled with Mespeak NVDA r7. Source files are in `dictsource`. SATA and ATA are spoken as words.
 
 1. Exit NVDA.
 2. In your NVDA configuration directory, open
