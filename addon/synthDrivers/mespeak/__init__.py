@@ -79,11 +79,11 @@ class SynthDriver(BaseSynth):
         BaseSynth.InflectionSetting(),
         BaseSynth.VolumeSetting(),
         DriverSetting("wordGap", _label("Extra gap between &words", "Dodatkowa przerwa między &słowami"),
-                      availableInSettingsRing=True, defaultVal="0"),
+                      availableInSettingsRing=False, defaultVal="0"),
         DriverSetting("phrasePause", _label("Extra &phrase pause", "Dodatkowa przerwa po &frazie"),
-                      availableInSettingsRing=True, defaultVal="0"),
+                      availableInSettingsRing=False, defaultVal="0"),
         DriverSetting("sentencePause", _label("Extra &sentence pause", "Dodatkowa przerwa po &zdaniu"),
-                      availableInSettingsRing=True, defaultVal="0"),
+                      availableInSettingsRing=False, defaultVal="0"),
     )
     supportedCommands = {
         IndexCommand, CharacterModeCommand, LangChangeCommand, BreakCommand,

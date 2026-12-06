@@ -58,6 +58,8 @@ def configure_nvda(library, target):
     module("globalVars")
     module("queueHandler")
     module("speechDictHandler")
+    module("scriptHandler", _isScriptRunning=False)
+    module("ui")
     module("languageHandler", getLanguage=lambda: "pl", getLanguageDescription=lambda value: value)
     module("nvwave", WavePlayer=RecordingPlayer)
     module("synthDrivers", __path__=[str(target / "synthDrivers")])
@@ -81,7 +83,7 @@ def main():
     from config import conf
     from speech.commands import BreakCommand, IndexCommand, LangChangeCommand
     from synthDriverHandler import synthDoneSpeaking, synthIndexReached
-    from synthSettingsRing import StringSynthSetting
+    from synthSettingsRing import StringSynthSetting, SynthSettingsRing
     from synthDrivers.mespeak import SynthDriver, _speech_parts
     assert SynthDriver.check()
     driver = SynthDriver()
@@ -117,6 +119,11 @@ def main():
         mode_ring.last()
         assert driver.speedMode == "boost"
         settings = {setting.id: setting for setting in driver.supportedSettings}
+        pause_ids = {"wordGap", "phrasePause", "sentencePause"}
+        ring_ids = {entry.setting.id for entry in SynthSettingsRing(driver).settings}
+        assert pause_ids <= settings.keys()
+        assert pause_ids.isdisjoint(ring_ids)
+        assert {"voice", "variant", "rate", "speedMode", "speedMultiplier"} <= ring_ids
         multiplier = StringSynthSetting(driver, settings["speedMultiplier"])
         assert multiplier.reportValue == "×3"
         multiplier.last()
@@ -131,11 +138,10 @@ def main():
         for name, maximum in (("phrasePause", 1000), ("sentencePause", 1000)):
             choices = getattr(driver, f"available{name.capitalize()}s")
             assert list(choices) == [str(ms) for ms in range(0, maximum + 1, 10)]
-            ring = StringSynthSetting(driver, settings[name])
-            assert ring.first() == "0 ms"
-            assert ring.increase() == "10 ms"
-            assert ring.increase() == "20 ms"
-            assert ring.last() == f"{maximum} ms"
+            for value in (0, 10, 20, maximum):
+                setattr(driver, name, str(value))
+                assert getattr(driver, name) == str(value)
+                assert StringSynthSetting(driver, settings[name]).reportValue == f"{value} ms"
         config = {name: None for name in settings}
         config.update(voice=driver.voice, phrasePause="25", sentencePause="137")
         conf["speech"]["mespeak"].update(config)
