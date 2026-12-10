@@ -19,7 +19,7 @@ między słowami dotyczy domyślnego tempa.
 Zapisane wartości są wczytywane jako najbliższa wartość na nowej skali.
 Wartości w połowie kroku są zaokrąglane w górę.
 
-[Alternatywny polski słownik i instrukcja podmiany](https://github.com/Pates2004/Mespeak-NVDA/tree/r12/mydict)
+[Alternatywny polski słownik i instrukcja podmiany](https://github.com/Pates2004/Mespeak-NVDA/tree/main/mydict)
 
 ## English
 
@@ -39,7 +39,7 @@ All three pause settings range from 0 to 1000 ms in 10 ms steps. Word gaps
 are expressed at the default speaking rate. Saved values round to the nearest available value on load, with
 midpoints rounded up.
 
-[Optional Polish dictionary and replacement instructions](https://github.com/Pates2004/Mespeak-NVDA/tree/r12/mydict#english)
+[Optional Polish dictionary and replacement instructions](https://github.com/Pates2004/Mespeak-NVDA/tree/main/mydict#english)
 
 The driver handles NVDA speech commands and sends plain text to Mespeak.
 NVDA controls symbol pronunciation in the usual way.
