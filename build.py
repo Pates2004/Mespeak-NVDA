@@ -51,7 +51,7 @@ def main():
     metadata = {name: digest(entries[name]) for name in (
         f"{DRIVER}/espeak_lib.dll", f"{DRIVER}/espeak-data/pl_dict",
         f"{DRIVER}/espeak-data/phontab")}
-    output = ROOT / "installfiles" / "Mespeak-NVDA-r11.nvda-addon"
+    output = ROOT / "installfiles" / "Mespeak-NVDA-r12.nvda-addon"
     output.parent.mkdir(exist_ok=True)
     if output.exists():
         raise FileExistsError(output)
@@ -60,7 +60,7 @@ def main():
         for name, path in sorted(entries.items()):
             archive.write(path, name)
         archive.writestr("build-info.json", json.dumps({
-            "engineRelease": "v1.44.05-r51", "architecture": "AMD64", "sha256": metadata}, indent=2))
+            "engineRelease": "v1.44.05-r52", "architecture": "AMD64", "sha256": metadata}, indent=2))
     with zipfile.ZipFile(temporary) as archive:
         corrupt = archive.testzip()
         if corrupt or sorted(archive.namelist()) != sorted((*entries, "build-info.json")):
