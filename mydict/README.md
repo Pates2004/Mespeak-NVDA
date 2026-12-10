@@ -5,7 +5,7 @@ potoczne akcentowanie, np. „fiZYka” i „muZYka”. Plik `pl_dict` jest goto
 do użycia z silnikiem dołączonym do Mespeak NVDA r12. Katalog `dictsource`
 zawiera jego źródła. Słownik literuje AMD, MSI, IBM, CPU, GPU, NPU, FPU, APU, SD, RSMMC, eMMC, SDIO, CNVi, AHCI i ACPI oraz SDSC, SDHC, SDXC i SDUC. W nazwach microSD i pokrewnych „micro” brzmi tak samo jak samodzielny zapis „micro” w polskim głosie, a oznaczenie SD jest literowane. W nazwach miniSD przedrostek brzmi „mini”. SATA i ATA są czytane jako słowa.
 
-Słownik literuje łączny zapis OSX oraz jego małoliterową postać osx. Literuje też ING, IP, IPA i IPX, w tym IP w IP67 i IPX w IPX4. Wpisy IP, IPA i IPX obejmują całe skróty.
+Słownik literuje łączny zapis OSX oraz jego małoliterową postać osx. Literuje też ios, IOS, EPG, ING, IP, IPA i IPX, w tym IP w IP67 i IPX w IPX4. Wpisy IP, IPA i IPX obejmują całe skróty.
 
 Słownik literuje UDP, ICMP, UPNP i ISO. Rozszerzenie .iso jest odczytywane jako „kropka iso”.
 
@@ -24,7 +24,7 @@ The complete optional dictionary uses the earlier pronunciation of 30, 40
 and 200 and regular stress in selected Polish words. The compiled `pl_dict`
 matches the engine bundled with Mespeak NVDA r12. Source files are in `dictsource`. The dictionary spells AMD, MSI, IBM, CPU, GPU, NPU, FPU, APU, SD, RSMMC, eMMC, SDIO, CNVi, AHCI and ACPI letter by letter. It also spells SDSC, SDHC, SDXC and SDUC. In microSD and related names it reads micro as the same word typed on its own in the Polish voice, then spells the SD designation. In miniSD it pronounces mini as a word. SATA and ATA are spoken as words.
 
-The dictionary also spells the joined form OSX, including lowercase osx. It spells ING, IP, IPA and IPX, including IP in IP67 and IPX in IPX4. The IP, IPA and IPX entries match complete abbreviations.
+The dictionary also spells the joined form OSX, including lowercase osx. It spells ios, IOS, EPG, ING, IP, IPA and IPX, including IP in IP67 and IPX in IPX4. The IP, IPA and IPX entries match complete abbreviations.
 
 UDP, ICMP, UPNP and ISO are spelled letter by letter. The .iso filename extension keeps the ordinary word pronunciation.
 
