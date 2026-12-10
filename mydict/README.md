@@ -7,6 +7,8 @@ zawiera jego źródła. Słownik literuje AMD, MSI, CPU, GPU, NPU, FPU, APU, SD,
 
 Słownik literuje także OSX, OS X, ING, IP, IPA i IPX, w tym IP w IP67 i IPX w IPX4. Wpisy IP, IPA i IPX obejmują całe skróty.
 
+Słownik literuje UDP, ICMP, UPNP i ISO oraz wielkoliterowy zapis NAT. Rozszerzenie .iso jest odczytywane jako „kropka iso”.
+
 1. Zamknij NVDA.
 2. W katalogu konfiguracji używanej kopii NVDA otwórz
    `addons/mespeak/synthDrivers/mespeak/espeak-data` i odłóż oryginalny
@@ -23,6 +25,8 @@ and 200 and regular stress in selected Polish words. The compiled `pl_dict`
 matches the engine bundled with Mespeak NVDA r12. Source files are in `dictsource`. The dictionary spells AMD, MSI, CPU, GPU, NPU, FPU, APU, SD, RSMMC, eMMC, SDIO, CNVi, AHCI and ACPI letter by letter. It also spells SDSC, SDHC, SDXC and SDUC. In microSD and related names it reads micro as the same word typed on its own in the Polish voice, then spells the SD designation. In miniSD it pronounces mini as a word. SATA and ATA are spoken as words.
 
 The dictionary also spells OSX, OS X, ING, IP, IPA and IPX, including IP in IP67 and IPX in IPX4. The IP, IPA and IPX entries match complete abbreviations.
+
+UDP, ICMP, UPNP and ISO are spelled letter by letter, as is uppercase NAT. The .iso filename extension keeps the ordinary word pronunciation.
 
 1. Exit NVDA.
 2. In your NVDA configuration directory, open
