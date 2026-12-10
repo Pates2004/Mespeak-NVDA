@@ -2,8 +2,8 @@
 
 Ten pełny słownik zawiera starszą wymowę liczb 30, 40 i 200 oraz uzgodnione
 potoczne akcentowanie, np. „fiZYka” i „muZYka”. Plik `pl_dict` jest gotowy
-do użycia z silnikiem dołączonym do Mespeak NVDA r10. Katalog `dictsource`
-zawiera jego źródła. Słownik literuje SD, RSMMC, microSD, eMMC, SDIO, CNVi, AHCI i ACPI. SATA i ATA są czytane jako słowa.
+do użycia z silnikiem dołączonym do Mespeak NVDA r11. Katalog `dictsource`
+zawiera jego źródła. Słownik literuje SD, RSMMC, microSD, eMMC, SDIO, CNVi, AHCI i ACPI oraz SDSC, SDHC, SDXC, SDUC, microSDHC, microSDXC, microSDUC, miniSD i miniSDHC. SATA i ATA są czytane jako słowa.
 
 1. Zamknij NVDA.
 2. W katalogu konfiguracji używanej kopii NVDA otwórz
@@ -18,7 +18,7 @@ podmienić go na alternatywny plik z pasującego wydania.
 
 The complete optional dictionary uses the earlier pronunciation of 30, 40
 and 200 and regular stress in selected Polish words. The compiled `pl_dict`
-matches the engine bundled with Mespeak NVDA r10. Source files are in `dictsource`. The dictionary spells SD, RSMMC, microSD, eMMC, SDIO, CNVi, AHCI and ACPI letter by letter. SATA and ATA are spoken as words.
+matches the engine bundled with Mespeak NVDA r11. Source files are in `dictsource`. The dictionary spells SD, RSMMC, microSD, eMMC, SDIO, CNVi, AHCI and ACPI letter by letter. It also spells SDSC, SDHC, SDXC, SDUC, microSDHC, microSDXC, microSDUC, miniSD and miniSDHC. SATA and ATA are spoken as words.
 
 1. Exit NVDA.
 2. In your NVDA configuration directory, open
