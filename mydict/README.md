@@ -7,7 +7,7 @@ zawiera jego źródła. Słownik literuje AMD, MSI, IBM, CPU, GPU, NPU, FPU, APU
 
 Słownik literuje łączny zapis OSX oraz jego małoliterową postać osx. Literuje też ios, IOS, EPG, ING, IP, IPA i IPX, w tym IP w IP67 i IPX w IPX4. Wpisy IP, IPA i IPX obejmują całe skróty.
 
-Słownik literuje UDP, ICMP, UPNP i ISO. Rozszerzenie .iso jest odczytywane jako „kropka iso”.
+Słownik literuje UDP, ICMP, UPNP i ISO. Rozszerzenie .iso jest odczytywane jako „kropka iso”. Samodzielne PLA, ABS, PET i PETG są literowane także małymi literami.
 
 1. Zamknij NVDA.
 2. W katalogu konfiguracji używanej kopii NVDA otwórz
@@ -26,7 +26,7 @@ matches the engine bundled with Mespeak NVDA r13. Source files are in `dictsourc
 
 The dictionary also spells the joined form OSX, including lowercase osx. It spells ios, IOS, EPG, ING, IP, IPA and IPX, including IP in IP67 and IPX in IPX4. The IP, IPA and IPX entries match complete abbreviations.
 
-UDP, ICMP, UPNP and ISO are spelled letter by letter. The .iso filename extension keeps the ordinary word pronunciation.
+UDP, ICMP, UPNP and ISO are spelled letter by letter. The .iso filename extension keeps the ordinary word pronunciation. Standalone PLA, ABS, PET and PETG are spelled letter by letter, including lowercase.
 
 1. Exit NVDA.
 2. In your NVDA configuration directory, open
