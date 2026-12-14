@@ -2,8 +2,8 @@
 
 ## Polski
 
-Mespeak r13 jest syntezatorem dla 64-bitowego NVDA 2026.1 lub nowszego na Windows x64.
-Pakiet zawiera silnik i dane Mespeak SAPI x64 r53. Instalacja SAPI nie jest wymagana.
+Mespeak r14 jest syntezatorem dla 64-bitowego NVDA 2026.1 lub nowszego na Windows x64.
+Pakiet zawiera silnik i dane Mespeak SAPI x64 r54. Instalacja SAPI nie jest wymagana.
 
 Po zainstalowaniu dodatku wybierz **Mespeak** w oknie wyboru syntezatora.
 W ustawieniach głosu i pierścieniu ustawień możesz wybrać język, wariant, tempo,
@@ -23,8 +23,8 @@ Wartości w połowie kroku są zaokrąglane w górę.
 
 ## English
 
-Mespeak r13 is a speech synthesizer for 64-bit NVDA 2026.1 or later on Windows x64.
-The package includes the Mespeak SAPI x64 r53 engine and voice data. It requires
+Mespeak r14 is a speech synthesizer for 64-bit NVDA 2026.1 or later on Windows x64.
+The package includes the Mespeak SAPI x64 r54 engine and voice data. It requires
 no system SAPI installation.
 
 After installing the add-on, choose **Mespeak** as your synthesizer. Voice
@@ -46,7 +46,7 @@ NVDA controls symbol pronunciation in the usual way.
 
 ## Build and source
 
-Run the normal Release x64 build of [Mespeak SAPI r53](https://github.com/Pates2004/espeak-1.44.05-x64/tree/v1.44.05-r53),
+Run the normal Release x64 build of [Mespeak SAPI r54](https://github.com/Pates2004/espeak-1.44.05-x64/tree/v1.44.05-r54),
 then run `python build.py --source <sapi-source> --dll <x64-release>/espeak_lib.dll`.
 The resulting package is in `installfiles`.
 
